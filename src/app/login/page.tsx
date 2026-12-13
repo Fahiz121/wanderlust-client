@@ -18,30 +18,38 @@ import {
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 
 export default function LoginPage() {
-    const handleEmailLogin = async (event: React.SubmitEvent<HTMLElement>) => {
-        event.preventDefault();
-        const formData = new FormData(event.target);
-        const user = Object.fromEntries(formData.entries()) as {email: string, password: string};
-        const {data,error} = await authClient.signIn.email({
-          ...user,
-        })
-        if(data){
-          redirect("/");
-        }
-        if(error){
-          console.error(error);
-        }
-        // const res = await fetch("/api/auth/signup", {
-        //     method: "POST",
-        //     headers: {
-        //         "Content-Type": "application/json",
-        //     },
-        //     body: JSON.stringify(data),
-        // });
+  const router = useRouter();
+   const handleEmailLogin = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+
+    const user = {
+      email: formData.get("email") as string,
+      password: formData.get("password") as string,
+    };
+
+    try {
+      const { data, error } = await authClient.signIn.email(user);
+
+      if (error) {
+        console.error("Login failed:", error.message);
+        return;
+      }
+
+      if (data) {
+        router.replace("/");
+        router.refresh();
+      }
+    } catch (error) {
+      console.error("Something went wrong:", error);
     }
+  };
   return (
     <div className="mx-auto mt-10 flex flex-col gap-6">
       <Card>
